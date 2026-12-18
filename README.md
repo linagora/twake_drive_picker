@@ -84,7 +84,8 @@ switch (await run.outcome) {
   once the WebView is closed, or after 5 s: await it on logout, before clearing
   cookies.
 - `DriveRunTimeouts` sets how long to wait for the page (`ready`, 120 s) and for
-  the next sign of life once it answers (`idle`, 60 s).
+  the next sign of life once it answers (`idle`, 60 s). Past them the run fails
+  with `readyTimeout` or `idleTimeout`, or is unknown once the file was sent.
 - The caller owns the file: keep it until `outcome`, then delete it.
 - The package logs nothing about a run. An exception of the intent creation can
   hold the intent URL in its text: log its type only. In debug builds

@@ -190,7 +190,7 @@ class DriveFileActionSession {
     onEnd(end);
   }
 
-  void _armIdle() => _arm(idleTimeout, DriveUploadFailure.rendererGone);
+  void _armIdle() => _arm(idleTimeout, DriveUploadFailure.idleTimeout);
 
   void _arm(Duration? limit, DriveUploadFailure failure) {
     _timer?.cancel();

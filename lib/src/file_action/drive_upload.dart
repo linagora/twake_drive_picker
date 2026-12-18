@@ -49,6 +49,7 @@ enum DriveUploadFailure {
   fileUnreadable,
   pageLoad,
   readyTimeout,
+  idleTimeout,
   rendererGone,
   driveFull,
   rejected,

@@ -335,7 +335,7 @@ void main() {
       page().controller.answer = (_) => Completer<dynamic>().future;
       await say(tester, 'ready');
       await tester.pump(const Duration(seconds: 60));
-      expect(upload.outcome, _failed(DriveUploadFailure.rendererGone));
+      expect(upload.outcome, _failed(DriveUploadFailure.idleTimeout));
       expect(sendCount(), 0);
     });
   });
