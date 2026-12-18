@@ -54,6 +54,79 @@ final outcome = drivePickOutcomeOfMessage(
 A complete app is in [`example/`](example); the headless flow is in
 [`example/lib/headless_example.dart`](example/lib/headless_example.dart).
 
+### Save a file to Drive (Android and iOS)
+
+The `UPLOAD` intent stores a local file without any UI. Create the intent like a
+`PICK` one, then run it:
+
+```dart
+final intent = await accessModeRunner.run(
+  platformUrl,
+  CreateDriveFileActionCall(interactor, platformUrl, DriveFileAction.upload),
+);
+final run = const HeadlessWebViewDriveUploader().start(
+  intent,
+  DriveUploadFile(
+    path: path,
+    name: name,
+    mimeType: mimeType,
+    folderId: 'io.cozy.apps/chat',
+  ),
+);
+switch (await run.outcome) {
+  case DriveUploadSaved(:final fileId, :final name): // stored
+  case DriveUploadFailed(:final failure): // nothing was stored
+  case DriveUploadUnknown(): // it may be stored: do not send it again by itself
+}
+```
+
+- `outcome` never completes with an error. `cancel()` ends the run and completes
+  once the WebView is closed, or after 5 s: await it on logout, before clearing
+  cookies.
+- `DriveRunTimeouts` sets how long to wait for the page (`ready`, 120 s) and for
+  the next sign of life once it answers (`idle`, 60 s). Past them the run fails
+  with `readyTimeout` or `idleTimeout`, or is unknown once the file was sent.
+- The whole file stays in the WebView memory until Drive stores it. A file over
+  `maxBytes` (`HeadlessWebViewDriveUploader(maxBytes: ...)`, 100 MiB by default)
+  fails with `tooLarge` before any byte is read.
+- The caller owns the file: keep it until `outcome`, then delete it.
+- The package logs nothing about a run. An exception of the intent creation can
+  hold the intent URL in its text: log its type only. In debug builds
+  `flutter_inappwebview` logs its own events, URLs and file names included, unless
+  `PlatformInAppWebViewController.debugLoggingSettings.enabled` is false.
+
+### Move Drive files (Android and iOS)
+
+Create the intent with `DriveFileAction.move`, then show the view in a full page.
+Drive shows its folder picker in it:
+
+```dart
+DriveMoveView(
+  key: ValueKey(intent.intentId),
+  intent: intent,
+  fileIds: fileIds,
+  confirmLabel: confirmLabel, // the text of Drive's confirm button
+  onOutcome: (outcome) { /* DriveMoved / DriveMoveCancelled / DriveMoveFailed */ },
+)
+```
+
+- `onOutcome` is called once, and never after the view is disposed. It can still
+  come while your page is closing: ignore it then, or you close two pages.
+- An intent serves once: a new try needs a new intent, so a new `key`.
+- Drive brings its own close and cancel buttons, disabled while it loads and while
+  it moves the files. Keep a way to close your page too. A view closed during a
+  move leaves the result unknown.
+- In a bottom sheet, set `enableDrag: false`: the sheet takes the vertical drags
+  otherwise, and the folder list does not scroll.
+- `DriveMoved.path` is the full path of the file, its name included.
+- Several files move with one intent. Drive moves them one by one: a failure
+  leaves the others moved. `DriveMoved.name` and `DriveMoved.path` are those of
+  the first file Drive lists, and `DriveMoved.count` is the number of files it
+  lists, which can be fewer than sent.
+- `DriveMoveUnknown` is a `DriveMoveFailed`: the page was lost after the file ids
+  were sent, so some files may be moved. Match it before `DriveMoveFailed` to
+  tell it apart.
+
 ## Documentation
 
 - [ADR 1: core / UI split and abstractions](docs/adr/0001-core-ui-split-and-abstractions.md)

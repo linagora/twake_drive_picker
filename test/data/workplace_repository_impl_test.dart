@@ -5,6 +5,7 @@ import 'package:twake_drive_picker/src/data/datasource_impl/workplace_datasource
 import 'package:twake_drive_picker/src/data/datasource_impl/workplace_request_executor.dart';
 import 'package:twake_drive_picker/src/data/repository_impl/workplace_repository_impl.dart';
 import 'package:twake_drive_picker/src/entity/drive_uploaded_file.dart';
+import 'package:twake_drive_picker/src/entity/drive_file_action.dart';
 import 'package:twake_drive_picker/src/entity/workplace_access_mode.dart';
 import 'package:twake_drive_picker/src/entity/workplace_action_config.dart';
 import 'package:twake_drive_picker/src/entity/workplace_intent.dart';
@@ -71,6 +72,13 @@ class _RecordingDataSource implements WorkplaceDataSource {
       intentUrl: Uri.parse('https://drive.example.com/pick'),
     );
   }
+
+  @override
+  Future<WorkplaceIntent> createFileActionIntent({
+    required Uri platformUrl,
+    required WorkplaceAccessMode accessMode,
+    required DriveFileAction action,
+  }) => throw UnimplementedError();
 
   @override
   Future<String> exchangeToken(Uri platformUrl, String oidcIdToken) async {

@@ -166,6 +166,36 @@ void main() {
     expect(added, hasLength(5));
   });
 
+  test('barrel exports the UPLOAD intent', () {
+    final added = <Object>[
+      CreateDriveFileActionCall,
+      DriveFileAction,
+      DriveHeadlessUploader,
+      DriveRunTimeouts,
+      DriveUploadFailed,
+      DriveUploadFailure,
+      DriveUploadFile,
+      DriveUploadOutcome,
+      DriveUploadRun,
+      DriveUploadSaved,
+      DriveUploadUnknown,
+      HeadlessWebViewDriveUploader,
+    ];
+    expect(added, hasLength(12));
+  });
+
+  test('barrel exports the MOVE intent', () {
+    final added = <Object>[
+      DriveMoveCancelled,
+      DriveMoveFailed,
+      DriveMoveOutcome,
+      DriveMoveUnknown,
+      DriveMoveView,
+      DriveMoved,
+    ];
+    expect(added, hasLength(6));
+  });
+
   test('barrel exports the global logger hook', () {
     expect(activeWorkplaceLogger, isA<WorkplaceLogger>());
   });

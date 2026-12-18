@@ -26,7 +26,11 @@ WorkplaceIntentAttributesResponse _$WorkplaceIntentAttributesResponseFromJson(
       .toList(),
 );
 
-const _$WorkplaceActionEnumMap = {WorkplaceAction.pick: 'PICK'};
+const _$WorkplaceActionEnumMap = {
+  WorkplaceAction.pick: 'PICK',
+  WorkplaceAction.upload: 'UPLOAD',
+  WorkplaceAction.move: 'MOVE',
+};
 
 const _$WorkplacePermissionEnumMap = {WorkplacePermission.get: 'GET'};
 
