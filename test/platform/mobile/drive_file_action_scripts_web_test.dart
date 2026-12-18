@@ -92,6 +92,23 @@ void main() {
     });
   }
 
+  test('the move data reaches the page', () async {
+    final send = DriveFileActionScripts.send(
+      DriveFileActionScripts.moveData(
+        fileIds: ['file-"1"', 'file-2'],
+        confirmLabel: 'Move "here" é',
+      ),
+      client: 'https://chat.example.com/"a"',
+    );
+    expect(_run(send), 'ok');
+    expect(await _received(), {
+      'origin': 'https://chat.example.com/"a"',
+      'sameWindow': true,
+      'fileIds': ['file-"1"', 'file-2'],
+      'confirmLabel': 'Move "here" é',
+    });
+  });
+
   test('a page on another origin runs nothing', () {
     _eval('window.__touched = false');
     final answer = _eval(

@@ -5,6 +5,7 @@
 /// Builds on `core.dart`; import both, or just `twake_drive_picker.dart`.
 library;
 
+export 'src/file_action/drive_move_outcome.dart';
 export 'src/file_action/drive_upload.dart';
 export 'src/l10n/drive_picker_localizations.dart';
 export 'src/l10n/drive_picker_localizations_resolver.dart';
@@ -21,3 +22,4 @@ export 'src/presentation/view/drive_intent_skeleton_loader.dart';
 export 'src/presentation/view/drive_intent_web_view.dart';
 export 'src/presentation/view/drive_intent_web_view_modal.dart';
 export 'src/presentation/view/drive_intent_web_view_modal_shell.dart';
+export 'src/presentation/view/drive_move_view.dart';

@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 class FakeWebViewPlatform extends InAppWebViewPlatform {
   final List<FakeWebView> webViews = [];
+  int widgetCount = 0;
   Future<void> Function()? onRun;
   Future<void> Function()? onDispose;
 
@@ -17,6 +19,14 @@ class FakeWebViewPlatform extends InAppWebViewPlatform {
     final webView = FakeWebView(params);
     webViews.add(webView);
     return _FakeHeadlessWebView(params, webView, this);
+  }
+
+  @override
+  PlatformInAppWebViewWidget createPlatformInAppWebViewWidget(
+    PlatformInAppWebViewWidgetCreationParams params,
+  ) {
+    widgetCount++;
+    return _FakeWebViewWidget(params, this);
   }
 }
 
@@ -147,4 +157,50 @@ class FakeWebViewController extends PlatformInAppWebViewController {
 
   @override
   void dispose({bool isKeepAlive = false}) {}
+}
+
+class _FakeWebViewWidget extends PlatformInAppWebViewWidget {
+  _FakeWebViewWidget(super.params, this._platform) : super.implementation();
+
+  final FakeWebViewPlatform _platform;
+
+  @override
+  Widget build(BuildContext context) => _FakeWebViewBody(params, _platform);
+
+  @override
+  T controllerFromPlatform<T>(PlatformInAppWebViewController controller) =>
+      params.controllerFromPlatform!(controller) as T;
+
+  @override
+  void dispose() {}
+}
+
+class _FakeWebViewBody extends StatefulWidget {
+  const _FakeWebViewBody(this.params, this.platform);
+
+  final PlatformInAppWebViewWidgetCreationParams params;
+  final FakeWebViewPlatform platform;
+
+  @override
+  State<_FakeWebViewBody> createState() => _FakeWebViewBodyState();
+}
+
+class _FakeWebViewBodyState extends State<_FakeWebViewBody> {
+  late final FakeWebView _webView = FakeWebView(widget.params);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.platform.webViews.add(_webView);
+    _webView.create();
+  }
+
+  @override
+  void dispose() {
+    _webView.disposeCount++;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
 }

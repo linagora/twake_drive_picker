@@ -38,12 +38,14 @@ class DriveFileActionSession {
     required this.onReady,
     required this.onEnd,
     this.idleTimeout,
+    this.onUsable,
   });
 
   final WorkplaceIntent intent;
   final Duration readyTimeout;
   final Duration? idleTimeout;
   final Future<void> Function() onReady;
+  final void Function()? onUsable;
   final void Function(DriveFileActionEnd end) onEnd;
 
   final String _token = base64Encode(
@@ -136,6 +138,8 @@ class DriveFileActionSession {
         return;
       case DriveFileActionEvent.ready:
         if (!_ready) unawaited(_answerReady());
+      case DriveFileActionEvent.readyToUse:
+        onUsable?.call();
       case DriveFileActionEvent.result:
         if (_sent) _armIdle();
       case DriveFileActionEvent.done:

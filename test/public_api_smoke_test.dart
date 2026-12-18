@@ -184,6 +184,17 @@ void main() {
     expect(added, hasLength(12));
   });
 
+  test('barrel exports the MOVE intent', () {
+    final added = <Object>[
+      DriveMoveCancelled,
+      DriveMoveFailed,
+      DriveMoveOutcome,
+      DriveMoveView,
+      DriveMoved,
+    ];
+    expect(added, hasLength(5));
+  });
+
   test('barrel exports the global logger hook', () {
     expect(activeWorkplaceLogger, isA<WorkplaceLogger>());
   });

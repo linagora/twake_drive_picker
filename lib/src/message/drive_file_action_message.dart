@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-enum DriveFileActionEvent { ready, result, done, error, cancel }
+enum DriveFileActionEvent { ready, readyToUse, result, done, error, cancel }
 
 class DriveFileActionMessage {
   const DriveFileActionMessage(this.event, this._json);
@@ -36,6 +36,12 @@ class DriveFileActionMessage {
   }
 
   bool get hasFile => _file != null;
+
+  int get fileCount {
+    final document = _json['document'];
+    if (document is List) return document.whereType<Map>().length;
+    return document is Map ? 1 : 0;
+  }
 
   String? get fileId => _text(_file?['_id']) ?? _text(_file?['id']);
 

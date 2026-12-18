@@ -25,6 +25,14 @@ abstract final class DriveFileActionScripts {
       'files: [new File(parts, ${jsonEncode(file.name)}, '
       '{type: ${jsonEncode(file.mimeType)}})]};';
 
+  static String moveData({
+    required List<String> fileIds,
+    required String confirmLabel,
+  }) {
+    final data = jsonEncode({'fileIds': fileIds, 'confirmLabel': confirmLabel});
+    return 'var data = $data;';
+  }
+
   static String send(String dataStatement, {required String client}) =>
       "$dataStatement window.dispatchEvent(new MessageEvent('message', "
       '{data: data, origin: ${jsonEncode(client)}, source: window}));';

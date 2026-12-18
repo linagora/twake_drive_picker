@@ -41,6 +41,15 @@ void main() {
     }
   });
 
+  test('counts the files of the document', () {
+    const file = {'_id': 'f1', 'name': 'a.pdf'};
+    expect(_done(file).fileCount, 1);
+    expect(_done([file]).fileCount, 1);
+    expect(_done([file, file, 'junk']).fileCount, 2);
+    expect(_done(<Object>[]).fileCount, 0);
+    expect(_done('junk').fileCount, 0);
+  });
+
   test('reads a JSON:API file document', () {
     final message = _done([
       {
