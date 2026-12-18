@@ -1,5 +1,6 @@
 import '../datasource/workplace_datasource.dart';
 import '../datasource/workplace_drive_datasource.dart';
+import '../../entity/drive_file_action.dart';
 import '../../entity/workplace_intent.dart';
 import '../../entity/workplace_access_mode.dart';
 import '../../entity/workplace_intent_config.dart';
@@ -24,6 +25,17 @@ class WorkplaceRepositoryImpl implements WorkplaceRepository {
     platformUrl: platformUrl,
     accessMode: accessMode,
     config: config,
+  );
+
+  @override
+  Future<WorkplaceIntent> createFileActionIntent({
+    required Uri platformUrl,
+    required WorkplaceAccessMode accessMode,
+    required DriveFileAction action,
+  }) => _dataSource.createFileActionIntent(
+    platformUrl: platformUrl,
+    accessMode: accessMode,
+    action: action,
   );
 
   @override

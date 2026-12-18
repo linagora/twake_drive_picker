@@ -9,6 +9,7 @@ import '../../model/workplace_intent_request.dart';
 import '../../model/workplace_intent_response.dart';
 import '../workplace_config.dart';
 import 'workplace_request_executor.dart';
+import '../../entity/drive_file_action.dart';
 import '../../entity/workplace_intent.dart';
 import '../../entity/workplace_access_mode.dart';
 import '../../entity/workplace_intent_config.dart';
@@ -40,7 +41,30 @@ class WorkplaceDataSourceImpl implements WorkplaceDataSource {
     required Uri platformUrl,
     required WorkplaceAccessMode accessMode,
     required WorkplaceIntentConfig config,
-  }) async {
+  }) => _postIntent(platformUrl, accessMode, _buildIntentRequest(config));
+
+  @override
+  Future<WorkplaceIntent> createFileActionIntent({
+    required Uri platformUrl,
+    required WorkplaceAccessMode accessMode,
+    required DriveFileAction action,
+  }) => _postIntent(platformUrl, accessMode, {
+    'data': {
+      'type': 'io.cozy.intents',
+      'attributes': {
+        'action': action.value,
+        'type': 'io.cozy.files',
+        'permissions': ['GET'],
+        'data': <String, dynamic>{},
+      },
+    },
+  });
+
+  Future<WorkplaceIntent> _postIntent(
+    Uri platformUrl,
+    WorkplaceAccessMode accessMode,
+    Map<String, dynamic> request,
+  ) async {
     final data = await _executor.send(
       context: WorkplaceRequestContext(
         platformUrl: platformUrl,
@@ -50,7 +74,7 @@ class WorkplaceDataSourceImpl implements WorkplaceDataSource {
         method: 'POST',
         pathSegments: ['intents'],
       ),
-      body: WorkplaceRequestBody(data: _buildIntentRequest(config)),
+      body: WorkplaceRequestBody(data: request),
     );
     return parseIntentResponse(data);
   }

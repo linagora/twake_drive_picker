@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twake_drive_picker/src/entity/bridge_policy.dart';
 import 'package:twake_drive_picker/src/entity/drive_uploaded_file.dart';
+import 'package:twake_drive_picker/src/entity/drive_file_action.dart';
 import 'package:twake_drive_picker/src/entity/workplace_access_mode.dart';
 import 'package:twake_drive_picker/src/entity/workplace_intent.dart';
 import 'package:twake_drive_picker/src/entity/workplace_intent_config.dart';
@@ -26,6 +27,13 @@ class _FakeWorkplaceRepository implements WorkplaceRepository {
   final List<String> exchangedIdTokens = [];
 
   _FakeWorkplaceRepository(this._tokenQueue, {this.onCall});
+
+  @override
+  Future<WorkplaceIntent> createFileActionIntent({
+    required Uri platformUrl,
+    required WorkplaceAccessMode accessMode,
+    required DriveFileAction action,
+  }) => throw UnimplementedError();
 
   @override
   Future<String> exchangeToken(Uri platformUrl, String oidcIdToken) async {
