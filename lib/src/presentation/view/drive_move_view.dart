@@ -82,6 +82,7 @@ class _DriveMoveViewState extends State<DriveMoveView> {
       DriveFileActionEvent.cancel => const DriveMoveCancelled(),
       _ => const DriveMoveFailed(),
     },
+    DriveFileActionCut(sent: true) => const DriveMoveUnknown(),
     DriveFileActionCut() => const DriveMoveFailed(),
   };
 

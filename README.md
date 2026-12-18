@@ -119,6 +119,9 @@ DriveMoveView(
   leaves the others moved. `DriveMoved.name` and `DriveMoved.path` are those of
   the first file Drive lists, and `DriveMoved.count` is the number of files it
   lists, which can be fewer than sent.
+- `DriveMoveUnknown` is a `DriveMoveFailed`: the page was lost after the file ids
+  were sent, so some files may be moved. Match it before `DriveMoveFailed` to
+  tell it apart.
 
 ## Documentation
 

@@ -189,10 +189,11 @@ void main() {
       DriveMoveCancelled,
       DriveMoveFailed,
       DriveMoveOutcome,
+      DriveMoveUnknown,
       DriveMoveView,
       DriveMoved,
     ];
-    expect(added, hasLength(5));
+    expect(added, hasLength(6));
   });
 
   test('barrel exports the global logger hook', () {

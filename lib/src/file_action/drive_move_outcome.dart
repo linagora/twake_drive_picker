@@ -21,3 +21,7 @@ final class DriveMoveCancelled extends DriveMoveOutcome {
 final class DriveMoveFailed extends DriveMoveOutcome {
   const DriveMoveFailed();
 }
+
+final class DriveMoveUnknown extends DriveMoveFailed {
+  const DriveMoveUnknown();
+}

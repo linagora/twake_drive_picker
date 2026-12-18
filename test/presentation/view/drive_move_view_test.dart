@@ -15,6 +15,11 @@ const _moved = {
   ],
 };
 
+final _failedOnly = allOf(
+  isA<DriveMoveFailed>(),
+  isNot(isA<DriveMoveUnknown>()),
+);
+
 void main() {
   late FakeWebViewPlatform platform;
   late List<DriveMoveOutcome> outcomes;
@@ -185,7 +190,7 @@ void main() {
     await tester.pump(const Duration(seconds: 119));
     expect(outcomes, isEmpty);
     await tester.pump(const Duration(seconds: 1));
-    expect(outcomes.single, isA<DriveMoveFailed>());
+    expect(outcomes.single, _failedOnly);
     await tester.pump();
     expect(webView, findsNothing);
   });
@@ -204,7 +209,7 @@ void main() {
     await show(tester);
     page().controller.answer = (_) => 'lost';
     await say(tester, 'ready');
-    expect(outcomes.single, isA<DriveMoveFailed>());
+    expect(outcomes.single, _failedOnly);
   });
 
   testWidgets('a message from another origin is dropped', (tester) async {
@@ -234,12 +239,25 @@ void main() {
       ),
     ),
   ]) {
-    testWidgets('$name fails and closes the page', (tester) async {
+    testWidgets('$name before the send fails and closes the page', (
+      tester,
+    ) async {
+      await show(tester);
+      await fail(page());
+      await tester.pump();
+      expect(outcomes.single, _failedOnly);
+      expect(webView, findsNothing);
+      expect(page().disposeCount, 1);
+    });
+
+    testWidgets('$name after the send is unknown and closes the page', (
+      tester,
+    ) async {
       await show(tester);
       await say(tester, 'ready');
       await fail(page());
       await tester.pump();
-      expect(outcomes.single, isA<DriveMoveFailed>());
+      expect(outcomes.single, isA<DriveMoveUnknown>());
       expect(webView, findsNothing);
       expect(page().disposeCount, 1);
     });
@@ -254,7 +272,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await show(tester, url: url, client: client);
       await tester.pump();
-      expect(outcomes.single, isA<DriveMoveFailed>());
+      expect(outcomes.single, _failedOnly);
       expect(platform.webViews, isEmpty);
     }
   });
