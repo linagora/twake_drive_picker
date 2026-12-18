@@ -80,13 +80,12 @@ void main() {
     WidgetTester tester, {
     WorkplaceIntent? intent,
     DriveRunTimeouts timeouts = const DriveRunTimeouts(),
+    int maxBytes = HeadlessWebViewDriveUploader.defaultMaxBytes,
   }) async {
     final upload = _Upload(
-      const HeadlessWebViewDriveUploader().start(
-        intent ?? _intent(),
-        _file,
-        timeouts: timeouts,
-      ),
+      HeadlessWebViewDriveUploader(
+        maxBytes: maxBytes,
+      ).start(intent ?? _intent(), _file, timeouts: timeouts),
     );
     await tester.pump();
     return upload;
@@ -246,6 +245,34 @@ void main() {
       await say(tester, 'ready');
       expect(upload.outcome, _failed(DriveUploadFailure.fileUnreadable));
       expect(sendCount(), 0);
+    });
+  });
+
+  group('the size limit', () {
+    test('is 100 MiB by default', () {
+      expect(HeadlessWebViewDriveUploader.defaultMaxBytes, 100 * _mb);
+      expect(
+        const HeadlessWebViewDriveUploader().maxBytes,
+        HeadlessWebViewDriveUploader.defaultMaxBytes,
+      );
+    });
+
+    testWidgets('fails a larger file as too large, unread and without a page', (
+      tester,
+    ) async {
+      final upload = await start(tester, maxBytes: 2);
+      expect(upload.outcome, _failed(DriveUploadFailure.tooLarge));
+      expect(files.reads, 0);
+      expect(platform.webViews, isEmpty);
+    });
+
+    testWidgets('sends a file of exactly the limit', (tester) async {
+      final upload = await start(tester, maxBytes: 3);
+      await say(tester, 'ready');
+      expect(sendCount(), 1);
+      expect(pushedBytes(), [1, 2, 3]);
+      await say(tester, 'done', _stored);
+      expect(upload.outcome, isA<DriveUploadSaved>());
     });
   });
 

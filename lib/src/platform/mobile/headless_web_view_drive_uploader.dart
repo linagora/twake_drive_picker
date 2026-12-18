@@ -11,7 +11,11 @@ import 'package:twake_drive_picker/src/platform/mobile/drive_file_action_scripts
 import 'package:twake_drive_picker/src/platform/mobile/drive_file_action_session.dart';
 
 class HeadlessWebViewDriveUploader implements DriveHeadlessUploader {
-  const HeadlessWebViewDriveUploader();
+  const HeadlessWebViewDriveUploader({this.maxBytes = defaultMaxBytes});
+
+  static const int defaultMaxBytes = 100 * 1024 * 1024;
+
+  final int maxBytes;
 
   @override
   DriveUploadRun start(
@@ -19,7 +23,7 @@ class HeadlessWebViewDriveUploader implements DriveHeadlessUploader {
     DriveUploadFile file, {
     DriveRunTimeouts timeouts = const DriveRunTimeouts(),
   }) {
-    final run = _HeadlessDriveUploadRun(intent, file, timeouts);
+    final run = _HeadlessDriveUploadRun(intent, file, timeouts, maxBytes);
     unawaited(run.open());
     return run;
   }
@@ -30,6 +34,7 @@ class _HeadlessDriveUploadRun implements DriveUploadRun {
     WorkplaceIntent intent,
     this._file,
     DriveRunTimeouts timeouts,
+    this._maxBytes,
   ) {
     _session = DriveFileActionSession(
       intent: intent,
@@ -44,6 +49,7 @@ class _HeadlessDriveUploadRun implements DriveUploadRun {
   static const Duration _closeLimit = Duration(seconds: 5);
 
   final DriveUploadFile _file;
+  final int _maxBytes;
   final Completer<DriveUploadOutcome> _outcome = Completer();
   late final DriveFileActionSession _session;
   late final Future<void> _closed;
@@ -67,6 +73,7 @@ class _HeadlessDriveUploadRun implements DriveUploadRun {
     } catch (_) {
       return _session.cut(DriveUploadFailure.fileUnreadable);
     }
+    if (_length > _maxBytes) return _session.cut(DriveUploadFailure.tooLarge);
     if (_session.ended) return;
     try {
       final webView = _webView = HeadlessInAppWebView(

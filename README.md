@@ -86,6 +86,9 @@ switch (await run.outcome) {
 - `DriveRunTimeouts` sets how long to wait for the page (`ready`, 120 s) and for
   the next sign of life once it answers (`idle`, 60 s). Past them the run fails
   with `readyTimeout` or `idleTimeout`, or is unknown once the file was sent.
+- The whole file stays in the WebView memory until Drive stores it. A file over
+  `maxBytes` (`HeadlessWebViewDriveUploader(maxBytes: ...)`, 100 MiB by default)
+  fails with `tooLarge` before any byte is read.
 - The caller owns the file: keep it until `outcome`, then delete it.
 - The package logs nothing about a run. An exception of the intent creation can
   hold the intent URL in its text: log its type only. In debug builds

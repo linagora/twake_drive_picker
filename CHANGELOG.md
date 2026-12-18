@@ -4,8 +4,9 @@
 
 - Save a local file to Drive with the `UPLOAD` intent, on Android and iOS:
   `CreateDriveFileActionCall` (`core.dart`) creates the intent and
-  `HeadlessWebViewDriveUploader` (`ui.dart`) runs it without UI. It needs a Drive
-  that takes local files in `UPLOAD`. Not supported on web.
+  `HeadlessWebViewDriveUploader` (`ui.dart`) runs it without UI, for files up to
+  `maxBytes` (100 MiB by default). It needs a Drive that takes local files in
+  `UPLOAD`. Not supported on web.
 - Move Drive files with the `MOVE` intent, on Android and iOS: `DriveMoveView`
   (`ui.dart`) shows Drive's folder picker for one or several file ids and
   reports one `DriveMoveOutcome`.

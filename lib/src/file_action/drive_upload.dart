@@ -47,6 +47,7 @@ final class DriveUploadUnknown extends DriveUploadOutcome {
 
 enum DriveUploadFailure {
   fileUnreadable,
+  tooLarge,
   pageLoad,
   readyTimeout,
   idleTimeout,
