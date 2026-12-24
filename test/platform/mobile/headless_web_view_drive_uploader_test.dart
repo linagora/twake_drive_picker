@@ -465,34 +465,49 @@ void main() {
       expect(upload.outcome, _failed(DriveUploadFailure.driveFull));
     });
 
-    for (final (name, event, extra) in [
+    for (final status in [400, 401, 403, 404, 409, 422, 429]) {
+      testWidgets('error $status after the send is rejected', (tester) async {
+        final upload = await startAndSend(tester);
+        await say(tester, 'error', {
+          'error': {'status': status},
+        });
+        expect(upload.outcome, _failed(DriveUploadFailure.rejected));
+        expect(page().disposeCount, 1);
+      });
+    }
+
+    for (final (name, extra) in <(String, Map<String, dynamic>)>[
       (
-        'error 401',
-        'error',
+        'error 408',
         {
-          'error': {'status': 401},
-        },
-      ),
-      (
-        'error 429',
-        'error',
-        {
-          'error': {'status': 429},
+          'error': {'status': 408},
         },
       ),
       (
         'error 500',
-        'error',
         {
           'error': {'status': 500},
         },
       ),
-      ('an error without detail', 'error', <String, dynamic>{}),
+      (
+        'error 504',
+        {
+          'error': {'status': 504},
+        },
+      ),
+      (
+        'an error without status',
+        {
+          'error': {'message': 'Failed to fetch'},
+        },
+      ),
+      ('an error without detail', {}),
     ]) {
-      testWidgets('$name is rejected', (tester) async {
+      testWidgets('$name after the send is unknown', (tester) async {
         final upload = await startAndSend(tester);
-        await say(tester, event, extra);
-        expect(upload.outcome, _failed(DriveUploadFailure.rejected));
+        await say(tester, 'error', extra);
+        expect(upload.outcome, _unknown);
+        expect(sendCount(), 1);
         expect(page().disposeCount, 1);
       });
     }

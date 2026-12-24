@@ -143,9 +143,15 @@ class _HeadlessDriveUploadRun implements DriveUploadRun {
       DriveFileActionEvent.cancel when end.sent => const DriveUploadUnknown(),
       DriveFileActionEvent.error when message.errorStatus == 413 =>
         const DriveUploadFailed(DriveUploadFailure.driveFull),
+      DriveFileActionEvent.error
+          when end.sent && !_isRefusal(message.errorStatus) =>
+        const DriveUploadUnknown(),
       _ => const DriveUploadFailed(DriveUploadFailure.rejected),
     },
   };
+
+  bool _isRefusal(int? status) =>
+      status != null && status >= 400 && status < 500 && status != 408;
 
   DriveUploadOutcome _saved(DriveFileActionMessage message) {
     final fileId = message.fileId;
