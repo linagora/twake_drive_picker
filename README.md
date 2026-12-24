@@ -120,7 +120,9 @@ DriveMoveView(
 - Drive brings its own close and cancel buttons, disabled while it loads and while
   it moves the files. Keep a way to close your page too, and block it while
   `onBusyChanged` says true: a view closed during a move leaves the result
-  unknown. It says false again when Drive is done, or when the page is lost.
+  unknown. It says false again when Drive is done, or when the page is lost, but
+  never after the view is disposed. The package sets no limit on it: when Drive
+  stays busy for long, let the user close the page and treat the move as unknown.
 - In a bottom sheet, set `enableDrag: false`: the sheet takes the vertical drags
   otherwise, and the folder list does not scroll.
 - `DriveMoved.path` is the full path of the file, its name included.

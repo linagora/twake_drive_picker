@@ -42,6 +42,7 @@ void main() {
     String? client = 'https://chat.example.com',
     Duration readyTimeout = const Duration(seconds: 120),
     ValueChanged<DriveMoveOutcome>? onOutcome,
+    ValueChanged<bool>? onBusyChanged,
     List<String> fileIds = const ['file-"1"'],
   }) => tester.pumpWidget(
     MaterialApp(
@@ -55,7 +56,7 @@ void main() {
         confirmLabel: 'Move "here"',
         readyTimeout: readyTimeout,
         onOutcome: onOutcome ?? outcomes.add,
-        onBusyChanged: busy.add,
+        onBusyChanged: onBusyChanged ?? busy.add,
       ),
     ),
   );
@@ -138,6 +139,29 @@ void main() {
       expect(busy, [true, false]);
     });
   }
+
+  testWidgets('an answer when Drive is not busy tells nothing about it', (
+    tester,
+  ) async {
+    await show(tester);
+    await say(tester, 'ready');
+    await say(tester, 'done', _moved);
+    expect(busy, isEmpty);
+    expect(outcomes, hasLength(1));
+  });
+
+  testWidgets('a host that throws when told still gets the outcome', (
+    tester,
+  ) async {
+    await show(tester, onBusyChanged: (isBusy) => throw StateError('host'));
+    await say(tester, 'ready');
+    page().say('hideCross').ignore();
+    await tester.pump();
+    page().say('done', extra: _moved).ignore();
+    await tester.pump();
+    await tester.pump();
+    expect(outcomes, hasLength(1));
+  });
 
   testWidgets('disposed while busy tells nothing more', (tester) async {
     await show(tester);

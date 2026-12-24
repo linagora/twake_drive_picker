@@ -194,8 +194,11 @@ class DriveFileActionSession {
   void _end(DriveFileActionEnd end) {
     if (_ended) return;
     close();
-    _setBusy(false);
-    onEnd(end);
+    try {
+      _setBusy(false);
+    } finally {
+      onEnd(end);
+    }
   }
 
   void _setBusy(bool isBusy) {

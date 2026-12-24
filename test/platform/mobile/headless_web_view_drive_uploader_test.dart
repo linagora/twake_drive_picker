@@ -478,6 +478,12 @@ void main() {
 
     for (final (name, extra) in <(String, Map<String, dynamic>)>[
       (
+        'status 0',
+        {
+          'error': {'status': 0},
+        },
+      ),
+      (
         'error 408',
         {
           'error': {'status': 408},
