@@ -57,7 +57,11 @@ Map<String, dynamic> _$WorkplaceIntentAttributesRequestToJson(
   'data': instance.data.toJson(),
 };
 
-const _$WorkplaceActionEnumMap = {WorkplaceAction.pick: 'PICK'};
+const _$WorkplaceActionEnumMap = {
+  WorkplaceAction.pick: 'PICK',
+  WorkplaceAction.upload: 'UPLOAD',
+  WorkplaceAction.move: 'MOVE',
+};
 
 const _$WorkplaceDocTypeEnumMap = {WorkplaceDocType.files: 'io.cozy.files'};
 

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Save a local file to Drive with the `UPLOAD` intent, on Android and iOS:
+  `CreateDriveFileActionCall` (`core.dart`) creates the intent and
+  `HeadlessWebViewDriveUploader` (`ui.dart`) runs it without UI, for files up to
+  `maxBytes` (100 MiB by default). It needs a Drive that takes local files in
+  `UPLOAD`. Not supported on web.
+- Move Drive files with the `MOVE` intent, on Android and iOS: `DriveMoveView`
+  (`ui.dart`) shows Drive's folder picker for one or several file ids and
+  reports one `DriveMoveOutcome`. `onBusyChanged` tells when Drive loads or moves
+  files, so that the host can block its own close button.
+  Not supported on web.
+- `WorkplaceRepository` and `WorkplaceDataSource` have a new member,
+  `createFileActionIntent`, and `CreateDriveIntentInteractor` has
+  `createFileAction`: a class that implements one of them must add it.
+  `WorkplaceAction` has the new values `upload` and `move`.
 - The repository moved to https://github.com/linagora/twake_drive_picker.
 - A token exchange answering that the Chat app is not installed is no longer
   retried with a refreshed OIDC token: the answer is final.
