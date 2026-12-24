@@ -13,6 +13,7 @@ class DriveMoveView extends StatefulWidget {
     required this.fileIds,
     required this.confirmLabel,
     required this.onOutcome,
+    this.onBusyChanged,
     this.readyTimeout = const Duration(seconds: 120),
   });
 
@@ -20,6 +21,7 @@ class DriveMoveView extends StatefulWidget {
   final List<String> fileIds;
   final String confirmLabel;
   final ValueChanged<DriveMoveOutcome> onOutcome;
+  final ValueChanged<bool>? onBusyChanged;
   final Duration readyTimeout;
 
   @override
@@ -32,6 +34,7 @@ class _DriveMoveViewState extends State<DriveMoveView> {
     readyTimeout: widget.readyTimeout,
     onReady: _sendFile,
     onUsable: () => setState(() => _loading = false),
+    onBusyChanged: (isBusy) => widget.onBusyChanged?.call(isBusy),
     onEnd: _finish,
   );
   late final Widget _webView = InAppWebView(

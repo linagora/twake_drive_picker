@@ -86,6 +86,9 @@ switch (await run.outcome) {
 - `DriveRunTimeouts` sets how long to wait for the page (`ready`, 120 s) and for
   the next sign of life once it answers (`idle`, 60 s). Past them the run fails
   with `readyTimeout` or `idleTimeout`, or is unknown once the file was sent.
+- An `error` of Drive after the send fails with `rejected` only when its status
+  is a refusal (4xx, but not 408). Without a status, or with any other, it is
+  unknown.
 - The whole file stays in the WebView memory until Drive stores it. A file over
   `maxBytes` (`HeadlessWebViewDriveUploader(maxBytes: ...)`, 100 MiB by default)
   fails with `tooLarge` before any byte is read.
@@ -107,6 +110,7 @@ DriveMoveView(
   fileIds: fileIds,
   confirmLabel: confirmLabel, // the text of Drive's confirm button
   onOutcome: (outcome) { /* DriveMoved / DriveMoveCancelled / DriveMoveFailed */ },
+  onBusyChanged: (isBusy) { /* block your own close button while true */ },
 )
 ```
 
@@ -114,8 +118,9 @@ DriveMoveView(
   come while your page is closing: ignore it then, or you close two pages.
 - An intent serves once: a new try needs a new intent, so a new `key`.
 - Drive brings its own close and cancel buttons, disabled while it loads and while
-  it moves the files. Keep a way to close your page too. A view closed during a
-  move leaves the result unknown.
+  it moves the files. Keep a way to close your page too, and block it while
+  `onBusyChanged` says true: a view closed during a move leaves the result
+  unknown. It says false again when Drive is done, or when the page is lost.
 - In a bottom sheet, set `enableDrag: false`: the sheet takes the vertical drags
   otherwise, and the folder list does not scroll.
 - `DriveMoved.path` is the full path of the file, its name included.

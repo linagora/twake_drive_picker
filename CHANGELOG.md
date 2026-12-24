@@ -9,7 +9,8 @@
   `UPLOAD`. Not supported on web.
 - Move Drive files with the `MOVE` intent, on Android and iOS: `DriveMoveView`
   (`ui.dart`) shows Drive's folder picker for one or several file ids and
-  reports one `DriveMoveOutcome`.
+  reports one `DriveMoveOutcome`. `onBusyChanged` tells when Drive loads or moves
+  files, so that the host can block its own close button.
   Not supported on web.
 - `WorkplaceRepository` and `WorkplaceDataSource` have a new member,
   `createFileActionIntent`, and `CreateDriveIntentInteractor` has

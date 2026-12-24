@@ -1,6 +1,15 @@
 import 'dart:convert';
 
-enum DriveFileActionEvent { ready, readyToUse, result, done, error, cancel }
+enum DriveFileActionEvent {
+  ready,
+  readyToUse,
+  hideCross,
+  showCross,
+  result,
+  done,
+  error,
+  cancel,
+}
 
 class DriveFileActionMessage {
   const DriveFileActionMessage(this.event, this._json);

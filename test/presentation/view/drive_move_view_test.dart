@@ -23,6 +23,7 @@ final _failedOnly = allOf(
 void main() {
   late FakeWebViewPlatform platform;
   late List<DriveMoveOutcome> outcomes;
+  late List<bool> busy;
 
   FakeWebView page() => platform.webView;
   final webView = find.byType(InAppWebView);
@@ -32,6 +33,7 @@ void main() {
     platform = FakeWebViewPlatform();
     InAppWebViewPlatform.instance = platform;
     outcomes = [];
+    busy = [];
   });
 
   Future<void> show(
@@ -53,6 +55,7 @@ void main() {
         confirmLabel: 'Move "here"',
         readyTimeout: readyTimeout,
         onOutcome: onOutcome ?? outcomes.add,
+        onBusyChanged: busy.add,
       ),
     ),
   );
@@ -98,6 +101,50 @@ void main() {
       page().sources.single,
       contains('origin: "https://chat.example.com"'),
     );
+  });
+
+  testWidgets('tells once when Drive starts and stops being busy', (
+    tester,
+  ) async {
+    await show(tester);
+    await say(tester, 'ready');
+    await say(tester, 'hideCross');
+    await say(tester, 'hideCross');
+    expect(busy, [true]);
+    await say(tester, 'showCross');
+    await say(tester, 'showCross');
+    expect(busy, [true, false]);
+    expect(outcomes, isEmpty);
+  });
+
+  for (final (name, end) in <(String, Future<void> Function(WidgetTester))>[
+    ('an answer', (tester) => say(tester, 'done', _moved)),
+    (
+      'a lost page',
+      (tester) async {
+        page().killAndroidRenderer();
+        await tester.pump();
+      },
+    ),
+  ]) {
+    testWidgets('is not busy any more after $name', (tester) async {
+      await show(tester);
+      await say(tester, 'ready');
+      await say(tester, 'hideCross');
+      await end(tester);
+      expect(busy, [true, false]);
+      expect(outcomes, hasLength(1));
+      await say(tester, 'hideCross');
+      expect(busy, [true, false]);
+    });
+  }
+
+  testWidgets('disposed while busy tells nothing more', (tester) async {
+    await show(tester);
+    await say(tester, 'ready');
+    await say(tester, 'hideCross');
+    await tester.pumpWidget(const SizedBox());
+    expect(busy, [true]);
   });
 
   testWidgets('waits for the user without a limit once sent', (tester) async {

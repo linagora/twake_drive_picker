@@ -39,6 +39,7 @@ class DriveFileActionSession {
     required this.onEnd,
     this.idleTimeout,
     this.onUsable,
+    this.onBusyChanged,
   });
 
   final WorkplaceIntent intent;
@@ -46,6 +47,7 @@ class DriveFileActionSession {
   final Duration? idleTimeout;
   final Future<void> Function() onReady;
   final void Function()? onUsable;
+  final void Function(bool isBusy)? onBusyChanged;
   final void Function(DriveFileActionEnd end) onEnd;
 
   final String _token = base64Encode(
@@ -56,6 +58,7 @@ class DriveFileActionSession {
   bool _ready = false;
   bool _sent = false;
   bool _ended = false;
+  bool _busy = false;
 
   bool get ended => _ended;
 
@@ -140,6 +143,10 @@ class DriveFileActionSession {
         if (!_ready) unawaited(_answerReady());
       case DriveFileActionEvent.readyToUse:
         onUsable?.call();
+      case DriveFileActionEvent.hideCross:
+        _setBusy(true);
+      case DriveFileActionEvent.showCross:
+        _setBusy(false);
       case DriveFileActionEvent.result:
         if (_sent) _armIdle();
       case DriveFileActionEvent.done:
@@ -187,7 +194,14 @@ class DriveFileActionSession {
   void _end(DriveFileActionEnd end) {
     if (_ended) return;
     close();
+    _setBusy(false);
     onEnd(end);
+  }
+
+  void _setBusy(bool isBusy) {
+    if (_busy == isBusy) return;
+    _busy = isBusy;
+    onBusyChanged?.call(isBusy);
   }
 
   void _armIdle() => _arm(idleTimeout, DriveUploadFailure.idleTimeout);
